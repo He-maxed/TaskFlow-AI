@@ -53,6 +53,11 @@ hiddenimports += collect_submodules("rest_framework")
 excludes = ["pytest", "ruff"]
 binaries = []
 
+d_drf, b_drf, h_drf = collect_all("rest_framework")
+datas += d_drf
+binaries += b_drf
+hiddenimports += h_drf
+
 if LITE_MODE:
     excludes += ["torch", "fastai", "fastcore", "spacy", "matplotlib", "scipy", "pandas"]
 else:

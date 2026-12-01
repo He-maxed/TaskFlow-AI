@@ -19,8 +19,20 @@ jobs:
           docker build -f django_backend/Dockerfile -t taskflow-web:${{ github.sha }} .
           docker build -f flask_ml_service/Dockerfile -t taskflow-ml:${{ github.sha }} .
 
+      - name: Check deployment target configuration
+        id: deploy-config
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          if [ -n "$DEPLOY_HOST" ]; then
+            echo "has_host=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_host=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping SSH deploy: DEPLOY_HOST secret not configured."
+          fi
+
       - name: Deploy via SSH to target host
-        if: ${{ secrets.DEPLOY_HOST != '' }}
+        if: steps.deploy-config.outputs.has_host == 'true'
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.DEPLOY_HOST }}
@@ -33,6 +45,11 @@ jobs:
             docker compose exec -T web python django_backend/manage.py migrate --noinput
 
       - name: Execute post-deploy health checks
-        if: ${{ secrets.PUBLIC_APP_URL != '' }}
+        env:
+          PUBLIC_APP_URL: ${{ secrets.PUBLIC_APP_URL }}
         run: |
-          curl -fsS "${{ secrets.PUBLIC_APP_URL }}/health/"
+          if [ -n "$PUBLIC_APP_URL" ]; then
+            curl -fsS "${PUBLIC_APP_URL}/health/"
+          else
+            echo "Skipping health check: PUBLIC_APP_URL secret not configured."
+          fi

@@ -59,7 +59,7 @@ Configure in GitHub Settings -> Secrets and variables -> Actions:
 
 ## 4. Multi-Platform & Multi-Architecture Releases
 
-`.github/workflows/release.yml` builds native release artifacts on `v*` tags (and manual `workflow_dispatch`):
+`.github/workflows/release.yml` builds native release artifacts automatically on pushes to `main`, `v*` tags, and manual `workflow_dispatch`:
 
 | Target Platform | Architectures | Output Artifact | Notes |
 | :--- | :--- | :--- | :--- |
