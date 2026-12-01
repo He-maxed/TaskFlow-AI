@@ -56,44 +56,6 @@ jobs:
           name: release-linux-${{ matrix.arch }}
           path: TaskFlowAI-linux-${{ matrix.arch }}.tar.gz
 
-  build-macos:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-14
-            arch: arm64
-          - runner: macos-15-intel
-            arch: x86_64
-    continue-on-error: ${{ matrix.arch == 'x86_64' }}
-    runs-on: ${{ matrix.runner }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install dependencies and PyInstaller
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt pyinstaller==6.12.0
-      - name: Train model & collect static assets
-        env:
-          DJANGO_SECRET_KEY: build-time-secret-key
-          DB_ENGINE: sqlite
-        run: |
-          python -m ml.train
-          python django_backend/manage.py collectstatic --noinput
-      - name: Package macOS .app bundle
-        env:
-          TASKFLOW_APP_NAME: TaskFlowAI-macos-${{ matrix.arch }}
-        run: |
-          pyinstaller --noconfirm --clean release_packaging/taskflow.spec
-          ditto -c -k --sequesterRsrc --keepParent "dist/TaskFlowAI-macos-${{ matrix.arch }}.app" "TaskFlowAI-macos-${{ matrix.arch }}.app.zip"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release-macos-${{ matrix.arch }}
-          path: TaskFlowAI-macos-${{ matrix.arch }}.app.zip
-
   build-windows-x64:
     runs-on: windows-latest
     steps:
@@ -114,16 +76,17 @@ jobs:
         run: |
           python -m ml.train
           python django_backend/manage.py collectstatic --noinput
-      - name: Package Windows 64-bit .exe bundle
+      - name: Package Windows 64-bit standalone .exe
         env:
+          TASKFLOW_ONEFILE: "1"
           TASKFLOW_APP_NAME: TaskFlowAI-win64
         run: |
           pyinstaller --noconfirm --clean release_packaging/taskflow.spec
-          Compress-Archive -Path "dist\TaskFlowAI-win64\*" -DestinationPath "TaskFlowAI-windows-x64.zip"
+          move "dist\TaskFlowAI-win64.exe" "TaskFlowAI-win64.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: release-windows-x64
-          path: TaskFlowAI-windows-x64.zip
+          path: TaskFlowAI-win64.exe
 
   build-windows-x86:
     runs-on: windows-latest
@@ -143,17 +106,18 @@ jobs:
           DB_ENGINE: sqlite
         run: |
           python django_backend/manage.py collectstatic --noinput
-      - name: Package Windows 32-bit lite .exe bundle
+      - name: Package Windows 32-bit lite standalone .exe
         env:
           TASKFLOW_BUILD_LITE: "1"
+          TASKFLOW_ONEFILE: "1"
           TASKFLOW_APP_NAME: TaskFlowAI-win32-lite
         run: |
           pyinstaller --noconfirm --clean release_packaging/taskflow.spec
-          Compress-Archive -Path "dist\TaskFlowAI-win32-lite\*" -DestinationPath "TaskFlowAI-windows-x86-32bit-lite.zip"
+          move "dist\TaskFlowAI-win32-lite.exe" "TaskFlowAI-win32-lite.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: release-windows-x86
-          path: TaskFlowAI-windows-x86-32bit-lite.zip
+          path: TaskFlowAI-win32-lite.exe
 
   build-android-apk:
     runs-on: ubuntu-latest
@@ -163,11 +127,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build universal Android APK (armeabi-v7a, arm64-v8a, x86, x86_64)
+      - name: Build universal Android APK
         working-directory: mobile_android
         run: gradle assembleRelease
       - name: Rename universal APK
@@ -196,7 +159,6 @@ jobs:
     if: ${{ !cancelled() }}
     needs:
       - build-linux
-      - build-macos
       - build-windows-x64
       - build-windows-x86
       - build-android-apk
