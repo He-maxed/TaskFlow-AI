@@ -49,6 +49,8 @@ hiddenimports = [
 
 hiddenimports += collect_submodules("django.contrib")
 hiddenimports += collect_submodules("rest_framework")
+hiddenimports += collect_submodules("backports")
+hiddenimports += collect_submodules("jaraco")
 
 excludes = ["pytest", "ruff"]
 binaries = []
