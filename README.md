@@ -31,6 +31,7 @@ See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for local virtual environment set
 
 ## Documentation Index
 
+- **[`docs/LEARNING_GUIDE.md`](docs/LEARNING_GUIDE.md) — Complete Python-to-Production Learning Curriculum** (Django, SQL/ORM, HTML/CSS/Bootstrap/JS, DRF, Flask, FastAI ML, Docker, Pytest, CI/CD, Desktop & Android packaging)
 - [`docs/SRS.md`](docs/SRS.md) — Software Requirements Specification
 - [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) — WBS, milestones, estimates, risk register, DoD
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Architecture, UML, and sequence diagrams
@@ -38,6 +39,6 @@ See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for local virtual environment set
 - [`docs/API_SPECIFICATION.md`](docs/API_SPECIFICATION.md) — Flask & DRF API contracts
 - [`docs/SQL_QUERIES.md`](docs/SQL_QUERIES.md) — SQL & Django ORM query catalog
 - [`docs/TESTING.md`](docs/TESTING.md) — QA results, live ML check, and bug register
-- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — Local, Docker Compose, and CI/CD guide
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — Local, Docker Compose, CI/CD, and multi-platform release guide
 - [`CHANGELOG.md`](CHANGELOG.md) — Release history (`v1.0.0`)
 - Continuity System: [`PROJECT_STATE.md`](PROJECT_STATE.md), [`PROJECT_HANDOVER.md`](PROJECT_HANDOVER.md), [`TASK_TRACKER.md`](TASK_TRACKER.md), [`DECISIONS.md`](DECISIONS.md), [`docs/SESSION_LOG.md`](docs/SESSION_LOG.md), [`docs/RESUME_PROMPT.md`](docs/RESUME_PROMPT.md)
