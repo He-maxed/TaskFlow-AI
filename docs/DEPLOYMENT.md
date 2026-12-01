@@ -54,3 +54,25 @@
 
 Configure in GitHub Settings -> Secrets and variables -> Actions:
 - `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`, `PUBLIC_APP_URL`
+
+---
+
+## 4. Multi-Platform & Multi-Architecture Releases
+
+`.github/workflows/release.yml` builds native release artifacts on `v*` tags (and manual `workflow_dispatch`):
+
+| Target Platform | Architectures | Output Artifact | Notes |
+| :--- | :--- | :--- | :--- |
+| **Linux** | `x86_64`, `arm64` | `TaskFlowAI-linux-<arch>.tar.gz` | Full Django + Flask + FastAI bundle |
+| **macOS** | `arm64` (Apple Silicon), `x86_64` (Intel) | `TaskFlowAI-macos-<arch>.app.zip` | Native `.app` bundle via PyInstaller |
+| **Windows 64-bit** | `x64` (`amd64`) | `TaskFlowAI-windows-x64.zip` (`TaskFlowAI-win64.exe`) | Full Django + Flask + FastAI bundle |
+| **Windows 32-bit** | `x86` (`win32`) | `TaskFlowAI-windows-x86-32bit-lite.zip` (`TaskFlowAI-win32-lite.exe`) | Lite Django + SQLite client (PyTorch drops win32 wheels; supports remote `ML_SERVICE_URL`) |
+| **Android** | `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64` | `TaskFlowAI-android-universal.apk` | Kotlin WebView client in `mobile_android/` with configurable Server URL |
+| **Docker** | `linux/amd64`, `linux/arm64` | Multi-arch OCI images (`web`, `ml`) | Built via `docker buildx` |
+
+You can also run the cross-platform launcher directly from Python on Windows, macOS, or Linux:
+
+```bash
+python release_packaging/desktop_launcher.py --port 8000 --ml-port 5001
+```
+

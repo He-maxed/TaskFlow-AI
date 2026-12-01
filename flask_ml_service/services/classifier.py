@@ -5,7 +5,10 @@ import logging
 from pathlib import Path
 from typing import Optional
 
-from fastai.learner import load_learner
+try:
+    from fastai.learner import load_learner
+except ImportError:  # pragma: no cover - e.g. 32-bit Windows without PyTorch wheels
+    load_learner = None
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +32,11 @@ class PriorityClassifierService:
 
     def load(self) -> bool:
         """Load the FastAI model from disk. Returns True on success."""
+        if load_learner is None:
+            logger.warning("FastAI/PyTorch not installed in this runtime; local ML disabled.")
+            self.learner = None
+            return False
+
         if not self.model_path.exists():
             logger.error("Model file missing at %s", self.model_path)
             self.learner = None
