@@ -1,0 +1,52 @@
+# Environments & Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+ENV/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Django & Flask
+*.sqlite3
+db.sqlite3
+staticfiles/
+media/
+instance/
+
+# Testing & Linting
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+
+# ML Artifacts (track strategy explicitly before committing large binaries)
+ml/models/*.pkl
+ml/models/*.pth
+ml/models/*.csv
+ml/dataset/*.csv
+
+# Node / Build artifacts
+node_modules/
+build/
+dist/
+coverage/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+*.swp

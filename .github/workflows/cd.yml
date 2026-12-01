@@ -1,0 +1,38 @@
+name: TaskFlow AI CD
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build production images
+        run: |
+          docker build -f django_backend/Dockerfile -t taskflow-web:${{ github.sha }} .
+          docker build -f flask_ml_service/Dockerfile -t taskflow-ml:${{ github.sha }} .
+
+      - name: Deploy via SSH to target host
+        if: ${{ secrets.DEPLOY_HOST != '' }}
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            cd ${{ secrets.DEPLOY_PATH }}
+            git pull origin main
+            docker compose up -d --build
+            docker compose exec -T web python django_backend/manage.py migrate --noinput
+
+      - name: Execute post-deploy health checks
+        if: ${{ secrets.PUBLIC_APP_URL != '' }}
+        run: |
+          curl -fsS "${{ secrets.PUBLIC_APP_URL }}/health/"

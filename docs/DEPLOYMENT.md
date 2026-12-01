@@ -1,0 +1,56 @@
+# Deployment Guide (`docs/DEPLOYMENT.md`)
+
+| Field | Value |
+| :--- | :--- |
+| **Document ID** | DEP-TASKFLOW-001 |
+| **Version** | 1.0 |
+| **Date** | 2026-12-01 |
+| **SDLC Stage** | Stage 13 — Containerization & Deployment |
+
+---
+
+## 1. Local Development Setup (Without Docker)
+
+1. Create and activate a Python 3.11+ virtual environment:
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install --index-url https://download.pytorch.org/whl/cpu torch
+   pip install -r requirements.txt
+   ```
+2. Copy `.env.example` to `.env` and configure `DJANGO_SECRET_KEY` and PostgreSQL credentials.
+3. Train and evaluate the FastAI demonstration model:
+   ```bash
+   python -m ml.dataset.build_dataset
+   python -m ml.train --epochs 12
+   python -m ml.evaluate
+   ```
+4. Apply Django migrations and start services:
+   ```bash
+   python django_backend/manage.py migrate
+   python -m flask_ml_service.app
+   python django_backend/manage.py runserver 0.0.0.0:8000
+   ```
+
+---
+
+## 2. Containerized Local & Production Deployment (Docker Compose)
+
+1. Copy `.env.example` to `.env` and set strong production secrets (`DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_DEBUG=False`).
+2. Build and launch all services (`db`, `ml-service`, `web`):
+   ```bash
+   docker compose up -d --build
+   ```
+3. Verify container health checks:
+   ```bash
+   docker compose ps
+   curl -fsS http://localhost:5001/health
+   curl -fsS http://localhost:8000/health/
+   ```
+
+---
+
+## 3. CI/CD Deployment Secrets (GitHub Actions)
+
+Configure in GitHub Settings -> Secrets and variables -> Actions:
+- `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`, `PUBLIC_APP_URL`

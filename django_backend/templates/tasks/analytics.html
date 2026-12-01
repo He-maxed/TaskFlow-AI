@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics | TaskFlow AI{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Productivity Analytics</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm text-center p-3">
+      <div class="text-muted small">Total Tasks</div>
+      <div class="display-6 fw-bold">{{ stats.total }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm text-center p-3 border-success">
+      <div class="text-muted small">Completed</div>
+      <div class="display-6 fw-bold text-success">{{ stats.completed }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm text-center p-3 border-warning">
+      <div class="text-muted small">Pending</div>
+      <div class="display-6 fw-bold text-warning-emphasis">{{ stats.pending }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm text-center p-3 border-danger">
+      <div class="text-muted small">Overdue</div>
+      <div class="display-6 fw-bold text-danger">{{ stats.overdue }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Tasks by Priority</div>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span><span class="badge priority-badge-HIGH">HIGH</span></span>
+            <strong>{{ stats.by_priority.HIGH }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span><span class="badge priority-badge-MEDIUM">MEDIUM</span></span>
+            <strong>{{ stats.by_priority.MEDIUM }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span><span class="badge priority-badge-LOW">LOW</span></span>
+            <strong>{{ stats.by_priority.LOW }}</strong>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Productivity &amp; AI Insights</div>
+      <div class="card-body">
+        <p class="mb-2"><strong>Completion Rate:</strong> {{ stats.completion_rate }}%</p>
+        <div class="progress mb-3" style="height: 20px;">
+          <div
+            class="progress-bar bg-success"
+            role="progressbar"
+            style="width: {{ stats.completion_rate }}%;"
+            aria-valuenow="{{ stats.completion_rate }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            {{ stats.completion_rate }}%
+          </div>
+        </div>
+        <p class="mb-1"><strong>In Progress Tasks:</strong> {{ stats.in_progress }}</p>
+        <p class="mb-1"><strong>AI Predictions Logged:</strong> {{ stats.ai_stats.total_predictions }}</p>
+        <p class="mb-1"><strong>AI Acceptance Rate:</strong> {{ stats.ai_stats.acceptance_rate }}%</p>
+        <p class="mb-0"><strong>Manual Overrides:</strong> {{ stats.ai_stats.overridden }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

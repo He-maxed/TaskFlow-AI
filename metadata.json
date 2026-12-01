@@ -1,0 +1,6 @@
+{
+  "name": "TaskFlow AI",
+  "description": "Full-stack intelligent task management platform with Kanban workflow, productivity analytics, and FastAI-powered priority recommendations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

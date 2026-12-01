@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Tasks | TaskFlow AI{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">My Tasks</h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'tasks:kanban_board' %}" class="btn btn-outline-secondary btn-sm">Kanban View</a>
+    <a href="{% url 'tasks:task_create' %}" class="btn btn-primary btn-sm">+ Create Task</a>
+  </div>
+</div>
+
+<form method="get" class="card card-body mb-4 shadow-sm">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label for="q" class="form-label small text-muted">Search</label>
+      <input
+        type="text"
+        id="q"
+        name="q"
+        value="{{ filters.q|default:'' }}"
+        class="form-control form-control-sm"
+        placeholder="Title or description..."
+      />
+    </div>
+    <div class="col-md-2">
+      <label for="status" class="form-label small text-muted">Status</label>
+      <select id="status" name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label for="priority" class="form-label small text-muted">Priority</label>
+      <select id="priority" name="priority" class="form-select form-select-sm">
+        <option value="">All Priorities</option>
+        {% for val, label in priority_choices %}
+          <option value="{{ val }}" {% if filters.priority == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label for="category" class="form-label small text-muted">Category</label>
+      <select id="category" name="category" class="form-select form-select-sm">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if filters.category == cat.id|stringformat:'s' %}selected{% endif %}>
+            {{ cat.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex align-items-center gap-2">
+      <div class="form-check me-2">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          name="overdue"
+          value="1"
+          id="overdueCheck"
+          {% if filters.overdue == '1' %}checked{% endif %}
+        />
+        <label class="form-check-label small" for="overdueCheck">Overdue</label>
+      </div>
+      <button type="submit" class="btn btn-dark btn-sm">Filter</button>
+      <a href="{% url 'tasks:task_list' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </div>
+  </div>
+</form>
+
+{% if tasks %}
+  <div class="table-responsive bg-white rounded shadow-sm">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Status</th>
+          <th>Priority</th>
+          <th>Deadline</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for task in tasks %}
+        <tr>
+          <td>
+            <a href="{% url 'tasks:task_detail' task.pk %}" class="fw-semibold text-decoration-none">
+              {{ task.title }}
+            </a>
+            {% if task.ai_predicted_priority %}
+              <span class="badge bg-info-subtle text-info-emphasis ms-1" title="AI Predicted: {{ task.ai_predicted_priority }}">
+                AI{% if task.ai_overridden %} (Overridden){% endif %}
+              </span>
+            {% endif %}
+          </td>
+          <td>
+            {% if task.category %}
+              <span class="badge bg-{{ task.category.color }}">{{ task.category.name }}</span>
+            {% else %}
+              <span class="text-muted small">&mdash;</span>
+            {% endif %}
+          </td>
+          <td><span class="badge bg-light text-dark border">{{ task.get_status_display }}</span></td>
+          <td>
+            <span class="badge priority-badge-{{ task.priority }}">{{ task.priority }}</span>
+          </td>
+          <td>
+            {% if task.deadline %}
+              <span class="{% if task.is_overdue %}text-danger fw-semibold{% else %}text-muted{% endif %} small">
+                {{ task.deadline|date:"Y-m-d H:i" }}
+                {% if task.is_overdue %}(Overdue){% endif %}
+              </span>
+            {% else %}
+              <span class="text-muted small">No deadline</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{% url 'tasks:task_edit' task.pk %}" class="btn btn-outline-primary btn-sm">Edit</a>
+            <form
+              method="post"
+              action="{% url 'tasks:task_delete' task.pk %}"
+              class="d-inline"
+              onsubmit="return confirm('Delete this task?');"
+            >
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-info">
+    No tasks found. <a href="{% url 'tasks:task_create' %}">Create your first task</a>.
+  </div>
+{% endif %}
+{% endblock %}

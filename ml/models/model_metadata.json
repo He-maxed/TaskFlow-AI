@@ -1,0 +1,16 @@
+{
+  "model_name": "taskflow-fastai-priority-classifier",
+  "model_version": "1.0.0",
+  "dataset_type": "synthetic_demonstration",
+  "framework": "fastai",
+  "classes": [
+    "HIGH",
+    "LOW",
+    "MEDIUM"
+  ],
+  "train_samples": 288,
+  "validation_samples": 72,
+  "epochs": 12,
+  "validation_loss": 0.0017,
+  "validation_accuracy": 1.0
+}

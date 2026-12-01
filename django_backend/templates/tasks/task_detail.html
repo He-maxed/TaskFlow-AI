@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{{ task.title }} | TaskFlow AI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <a href="{% url 'tasks:task_list' %}" class="btn btn-outline-secondary btn-sm">&larr; Back to Tasks</a>
+  <div class="d-flex gap-2">
+    <a href="{% url 'tasks:task_edit' task.pk %}" class="btn btn-primary btn-sm">Edit</a>
+    <form
+      method="post"
+      action="{% url 'tasks:task_delete' task.pk %}"
+      onsubmit="return confirm('Delete this task permanently?');"
+    >
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+      <div>
+        <h1 class="h3 mb-1">{{ task.title }}</h1>
+        {% if task.category %}
+          <span class="badge bg-{{ task.category.color }}">{{ task.category.name }}</span>
+        {% endif %}
+      </div>
+      <div class="d-flex gap-2">
+        <span class="badge bg-light text-dark border fs-6">{{ task.get_status_display }}</span>
+        <span class="badge priority-badge-{{ task.priority }} fs-6">{{ task.priority }}</span>
+      </div>
+    </div>
+
+    <p class="text-body" style="white-space: pre-line;">{{ task.description|default:"No description provided." }}</p>
+
+    <hr />
+    <div class="row small text-muted">
+      <div class="col-md-4">
+        <strong>Deadline:</strong>
+        {% if task.deadline %}
+          <span class="{% if task.is_overdue %}text-danger fw-semibold{% endif %}">
+            {{ task.deadline|date:"Y-m-d H:i" }} {% if task.is_overdue %}(Overdue){% endif %}
+          </span>
+        {% else %}
+          None
+        {% endif %}
+      </div>
+      <div class="col-md-4"><strong>Created:</strong> {{ task.created_at|date:"Y-m-d H:i" }}</div>
+      <div class="col-md-4"><strong>Updated:</strong> {{ task.updated_at|date:"Y-m-d H:i" }}</div>
+    </div>
+
+    {% if task.ai_predicted_priority %}
+      <div class="alert alert-light border mt-3 mb-0">
+        <strong>AI Recommendation:</strong>
+        Predicted <strong>{{ task.ai_predicted_priority }}</strong>
+        {% if task.ai_confidence %}(Confidence: {{ task.ai_confidence|floatformat:2 }}){% endif %}
+        &mdash;
+        {% if task.ai_overridden %}
+          <span class="text-warning-emphasis">Manually overridden to {{ task.priority }}</span>
+        {% else %}
+          <span class="text-success">Accepted</span>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if prediction_logs %}
+<div class="card shadow-sm">
+  <div class="card-header bg-white fw-semibold">Prediction Audit History</div>
+  <ul class="list-group list-group-flush">
+    {% for log in prediction_logs %}
+    <li class="list-group-item small d-flex justify-content-between">
+      <span>
+        Predicted <strong>{{ log.predicted_priority }}</strong> ({{ log.confidence_score|floatformat:2 }})
+        &rarr; Saved <strong>{{ log.final_priority }}</strong>
+        {% if log.was_overridden %}<span class="badge bg-warning text-dark ms-1">Overridden</span>{% endif %}
+      </span>
+      <span class="text-muted">{{ log.created_at|date:"Y-m-d H:i" }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endblock %}
