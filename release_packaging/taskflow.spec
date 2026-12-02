@@ -47,22 +47,17 @@ hiddenimports = [
     "flask_ml_service.services.classifier",
 ]
 
+excludes = ["pytest", "ruff"]
+binaries = []
+
 hiddenimports += collect_submodules("django.contrib")
 hiddenimports += collect_submodules("rest_framework")
 
-for pkg in ("backports", "jaraco", "setuptools"):
+for pkg in ("backports", "jaraco", "setuptools", "rest_framework"):
     d, b, h = collect_all(pkg)
     datas += d
     binaries += b
     hiddenimports += h
-
-excludes = ["pytest", "ruff"]
-binaries = []
-
-d_drf, b_drf, h_drf = collect_all("rest_framework")
-datas += d_drf
-binaries += b_drf
-hiddenimports += h_drf
 
 if LITE_MODE:
     excludes += ["torch", "fastai", "fastcore", "spacy", "matplotlib", "scipy", "pandas"]
